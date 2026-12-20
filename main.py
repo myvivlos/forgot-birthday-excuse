@@ -2,7 +2,9 @@
 
 Writes a single validated UTF-8 line with no trailing newline to
 /output/entry.txt (or $MAKEFUN_OUTPUT_DIR/entry.txt). Set MAKEFUN_VERBOSE=1
-to print character count, byte count, and SHA-256 after writing.
+to print character count, byte count, and SHA-256 after writing. With
+MAKEFUN_VERIFY=1, the program re-reads the written file and checks its sha256
+against EXPECTED_SHA256.
 """
 
 import hashlib
