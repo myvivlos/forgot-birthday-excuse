@@ -12,6 +12,7 @@ from pathlib import Path
 BIRTHDAY_LINE = "I remembered your birthday at 11:58 last night and decided it was too late to be sincere."
 CHAR_LIMITS = (1, 200)
 OUTPUT_FILENAME = "entry.txt"
+EXPECTED_SHA256 = "40ede2015189026e5bf4d4b9dec97411ec02c0ad2524cd62b05e03763cbaaadd"
 _LINE_BREAKS = ("\n", "\r", "\u0085", "\u2028", "\u2029")
 
 
@@ -67,10 +68,21 @@ def main() -> None:
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     target = write_entry(out_dir)
 
-    if os.environ.get("MAKEFUN_VERBOSE") == "1":
-        payload = target.read_bytes()
+    verify = os.environ.get("MAKEFUN_VERIFY") == "1"
+    verbose = os.environ.get("MAKEFUN_VERBOSE") == "1"
+    if not (verify or verbose):
+        return
+
+    payload = target.read_bytes()
+    digest = hashlib.sha256(payload).hexdigest()
+
+    if verify and digest != EXPECTED_SHA256:
+        raise SystemExit(
+            f"Verification failed: expected sha256 {EXPECTED_SHA256}, got {digest}."
+        )
+
+    if verbose:
         text = payload.decode("utf-8")
-        digest = hashlib.sha256(payload).hexdigest()
         print(f"chars: {len(text)}")
         print(f"bytes: {len(payload)}")
         print(f"sha256: {digest}")
